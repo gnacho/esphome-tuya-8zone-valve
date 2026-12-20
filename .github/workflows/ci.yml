@@ -1,0 +1,44 @@
+# What has to hold before anything is merged.
+#
+# These configurations drive irrigation valves from a controller mounted
+# outdoors, so a configuration that does not build is found at the valve box.
+# The point of this check is to find it here instead.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  config:
+    name: Validate configurations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      # Unpinned on purpose: the failure worth catching is an upstream release
+      # changing a key these configs still use, and a pin would hide exactly
+      # that until the day of a flash.
+      - run: pip install esphome
+
+      - run: esphome version
+
+      # secrets.yaml is gitignored, and validation only needs the keys to
+      # resolve, not to be true. The committed example is the source, so a new
+      # secret cannot be used without being documented there first.
+      - run: cp secrets.yaml.example secrets.yaml
+
+      - run: esphome config sprinkler-6z.yaml sprinkler-8z.yaml

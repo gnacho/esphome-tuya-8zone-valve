@@ -1,0 +1,5 @@
+# Holds a real Wi-Fi password once secrets.yaml.example is copied into place.
+secrets.yaml
+
+# ESPHome build output.
+.esphome/
