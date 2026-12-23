@@ -101,6 +101,7 @@ switch:
   - platform: gpio
     id: valve_1
     name: "Valve 1"
+    internal: true
     pin:
       sn74hc595: valve_sn74hc595
       number: 0
@@ -114,6 +115,7 @@ switch:
   - platform: gpio
     id: valve_2
     name: "Valve 2"
+    internal: true
     pin:
       sn74hc595: valve_sn74hc595
       number: 1
@@ -127,6 +129,7 @@ switch:
   - platform: gpio
     id: valve_3
     name: "Valve 3"
+    internal: true
     pin:
       sn74hc595: valve_sn74hc595
       number: 2
@@ -140,6 +143,7 @@ switch:
   - platform: gpio
     id: valve_4
     name: "Valve 4"
+    internal: true
     pin:
       sn74hc595: valve_sn74hc595
       number: 3
@@ -153,6 +157,7 @@ switch:
   - platform: gpio
     id: valve_5
     name: "Valve 5"
+    internal: true
     pin:
       sn74hc595: valve_sn74hc595
       number: 4
@@ -166,6 +171,7 @@ switch:
   - platform: gpio
     id: valve_6
     name: "Valve 6"
+    internal: true
     pin:
       sn74hc595: valve_sn74hc595
       number: 5
@@ -264,24 +270,14 @@ script:
       zone: int
     then:
       - lambda: |
-          for (size_t i = 0; i < 6; i++) {
-            if (i == zone) {
-              id(sprinkler_controller).enable_switch(i)->turn_on();
-            } else {
-              id(sprinkler_controller).enable_switch(i)->turn_off();
-            }
-          }
-          id(sprinkler_controller).resume_or_start_full_cycle();
+          id(sprinkler_controller).start_single_valve(static_cast<size_t>(zone));
           id(selected_zone) = -1;
           id(all_zones_mode) = 0;
 
   - id: activate_all_zones
     then:
       - lambda: |
-          for (size_t i = 0; i < 6; i++) {
-            id(sprinkler_controller).enable_switch(i)->turn_on();
-          }
-          id(sprinkler_controller).resume_or_start_full_cycle();
+          id(sprinkler_controller).start_full_cycle();
           id(all_zones_mode) = 0;
           id(selected_zone) = -1;
 
